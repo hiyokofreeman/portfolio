@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+<head>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-RB7469BNE0"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('config', 'G-RB7469BNE0');
+	</script>
+	<!-- ここから先にCSSやタイトルなどが続きます -->
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Bootstrap5のグリッドシステム（row・col）の使い方と、レスポンシブなレイアウトを簡単に組んでみた感想をまとめた記事です。">
+	<meta name="author" content="Yut.N（ユート・エヌ）">
+	<meta name="robots" content="index, follow">
+
+	<title>Bootstrap5｜Gridシステムを使ってみた｜Web制作における挑戦と探求</title>
+
+	<link href="https://fonts.googleapis.com/css2?family=BIZ+UDP+Gothic&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<div class="wrapper">
+
+	<!-- ヘッダー -->
+	<header class="header">
+		<h1>Web制作における挑戦と探求</h1>
+		<nav class="nav">
+			<ul>
+				<li><a href="index.html">ホーム</a></li>
+				<li><a href="update.html">お知らせ</a></li>
+				<li><a href="portfolio.html">制作実績</a></li>
+				<li><a href="sample.html">制作サンプル</a></li>
+				<li><a href="books.html">参考書籍</a></li>
+				<li><a href="blogtop.html" class="active">コラム・ブログ</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<!-- アイキャッチ -->
+	<div class="keyvisual">
+		<img src="img/blog0038.png" alt="記事のアイキャッチ画像" style="max-width: 100%; height: auto;">
+		<p class="caption">Web制作｜投稿日：2026年11月29日</p>
+	</div>
+
+	<!-- メイン -->
+	<main>
+		<article class="blog-article">
+
+			<h2 class="bg-primary bg-gradient text-white p-3 rounded shadow-sm">Bootstrap5｜Gridシステムを使ってみた</h2>
+
+			<div class="article-meta">
+				<span class="category category-seisaku">カテゴリ：<strong>Web制作</strong></span>
+				<span class="date">投稿日：2026年11月29日</span>
+			</div>
+
+<section class="article-body">
+				<h3>はじめに</h3>
+				<p>
+					前回の記事では、Bootstrap5の土台となる「コンテナ（container）」について学びました。
+				</p>
+				<p>
+					コンテナを理解したところで、次に重要になるのがページ内のレイアウトを柔軟に組み立てる<strong>「グリッドシステム（Gridシステム）」</strong>です。
+				</p>
+				<p>
+					今回は、グリッドシステムの基本的な仕組みと、実際にコードを書いてみた感想をまとめます。
+				</p>
+
+				<h3>グリッドシステムとは何か</h3>
+				<p>
+					グリッドシステムは、画面を縦方向の列に分割して、きれいなレイアウトを配置するための仕組みです。
+				</p>
+				<p>
+					Bootstrapのグリッドシステムには、主に次のような特徴があります。
+				</p>
+				<ul>
+					<li>画面（コンテナ内）を<strong>12分割</strong>の列として扱う</li>
+					<li>行を作る <code>row</code> と、その中の列を作る <code>col</code> を組み合わせて使う</li>
+					<li>レスポンシブ対応（画面サイズに応じたレイアウト変更）が簡単に行える</li>
+				</ul>
+				<p>基本の構造は、以下のように「コンテナ ＞ 行 ＞ 列」の入れ子構造になっています。</p>
+<pre><code>&lt;div class="container"&gt;
+  &lt;div class="row"&gt;
+    &lt;div class="col"&gt;列1&lt;/div&gt;
+    &lt;div class="col"&gt;列2&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+				<h3>さまざまなレイアウトパターン</h3>
+				<p>
+					Bootstrapでは、1行（<code>row</code>）の合計が「12」になるように幅を割り振ります。<code>col-md-*</code> は画面幅が768px（<code>md</code>）以上になったときに横並びになる指定です。
+				</p>
+				<p><strong>・2カラム（左右均等：6 + 6 = 12）</strong></p>
+<pre><code>&lt;div class="row"&gt;
+  &lt;div class="col-md-6"&gt;左側（6）&lt;/div&gt;
+  &lt;div class="col-md-6"&gt;右側（6）&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+				<p><strong>・3カラム（6 + 3 + 3 = 12 の組み合わせ例）</strong></p>
+<pre><code>&lt;div class="row"&gt;
+  &lt;div class="col-md-6"&gt;左側（6）&lt;/div&gt;
+  &lt;div class="col-md-3"&gt;中央（3）&lt;/div&gt;
+  &lt;div class="col-md-3"&gt;右側（3）&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+				<h3>【実践】6 - 3 - 3 のグリッドを実装してみた</h3>
+				<p>
+					実際に 「左側：幅6」「中央：幅3」「右側：幅3」 の合計12になる3カラムレイアウトを作成し、わかりやすいように背景色をつけて表示例を確認してみました。
+				</p>
+				<p><strong>▼ 実装したコード</strong></p>
+<pre><code>&lt;div class="container border p-3"&gt;
+  &lt;div class="row text-center fw-bold"&gt;
+    &lt;div class="col-md-6 bg-primary text-white p-3"&gt;
+      左側（col-md-6）
+    &lt;/div&gt;
+    &lt;div class="col-md-3 bg-warning text-dark p-3"&gt;
+      中央（col-md-3）
+    &lt;/div&gt;
+    &lt;div class="col-md-3 bg-success text-white p-3"&gt;
+      右側（col-md-3）
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+				<p><strong>▼ ブラウザでの実際の表示結果（デモ例）</strong></p>
+				<!-- ここに実際に表示されるデモ要素を入れます -->
+				<div class="container border my-3 p-3 bg-white">
+					<div class="row text-center fw-bold">
+						<div class="col-md-6 bg-primary text-white p-3 border">
+							左側（col-md-6）
+						</div>
+						<div class="col-md-3 bg-warning text-dark p-3 border">
+							中央（col-md-3）
+						</div>
+						<div class="col-md-3 bg-success text-white p-3 border">
+							右側（col-md-3）
+						</div>
+					</div>
+				</div>
+
+				<p>
+					PC画面などの広い画面では「6 : 3 : 3」の横並びで表示され、スマホなどの狭い画面にすると自動的に縦並びに切り替わることが目視で確認できます。
+				</p>
+
+				<h3>実際に触ってみて感じたこと</h3>
+				<p>
+					昔のCSS（floatやMarginの細かな計算）で「6 - 3 - 3」のような非対称な3カラムを作ろうとすると、幅の計算ミスでズレたり、スマホ対応のメディアクエリを書く手間がありました。
+				</p>
+				<p>
+					しかし、Bootstrapの <code>col-md-6</code>、<code>col-md-3</code> といったクラス名を割り分けるだけで、一瞬でバランスの取れたレスポンシブなレイアウトが完成することに感動しました。
+				</p>
+
+				<h3>まとめ</h3>
+				<p>今回はBootstrap5のグリッドシステムについて学びました。</p>
+				<p>重要なポイントは次のとおりです。</p>
+				<ul>
+					<li>横幅の合計が「12」になるように <code>col-md-*</code> などの数値を組み合わせて指定する（例: 6 + 3 + 3 = 12）</li>
+					<li>基本は <code>container</code> ＞ <code>row</code> ＞ <code>col</code> の構造にする</li>
+					<li>画面幅が狭くなると自動で縦並びになるレスポンシブ機能が標準で有効</li>
+				</ul>
+				<p>
+					レイアウトの基本であるグリッドシステムをマスターすることで、Webサイトの骨組みを作るのがぐっと楽しくなりました。
+				</p>
+				<p>
+					次回もさらに実践的なコンポーネントを試してみたいと思います！
+				</p>
+			</section>
+			<hr>
+
+			<!-- 前後の記事リンク -->
+			<div class="article-nav">
+				<a href="blog0037.html">← 前の記事</a>
+				<a href="blogtop.html" class="back">一覧ページへ戻る</a>
+			</div>
+
+		</article>
+	</main>
+
+	<!-- フッター -->
+	<footer class="footer">
+		<p>&copy;Copyright Web制作における挑戦と探求. All rights reserved.</p>
+	</footer>
+
+</div>
+
+<script src="js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
