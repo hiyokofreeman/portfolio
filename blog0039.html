@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ja">
+<head>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-RB7469BNE0"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('config', 'G-RB7469BNE0');
+	</script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="メインフレームのオープン化において、アセンブラからCOBOLへ変換する際のLOOP構造の判定方法とオブジェクトコード確認の重要性を解説します。">
+	<meta name="author" content="Yut.N（ユート・エヌ）">
+	<meta name="robots" content="index, follow">
+
+	<title>メインフレームのオープン化 ～アセンブラ→COBOL変換編⑫～ LOOP構造の判定はオブジェクトコードまで確認する｜Web制作における挑戦と探求</title>
+
+	<link href="https://fonts.googleapis.com/css2?family=BIZ+UDP+Gothic&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<div class="wrapper">
+
+	<!-- ヘッダー -->
+	<header class="header">
+		<h1>Web制作における挑戦と探求</h1>
+		<nav class="nav">
+			<ul>
+				<li><a href="index.html">ホーム</a></li>
+				<li><a href="update.html">お知らせ</a></li>
+				<li><a href="portfolio.html">制作実績</a></li>
+				<li><a href="sample.html">制作サンプル</a></li>
+				<li><a href="books.html">参考書籍</a></li>
+				<li><a href="blogtop.html" class="active">コラム・ブログ</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<!-- アイキャッチ -->
+	<div class="keyvisual">
+		<img src="img/blog0039.png" alt="記事のアイキャッチ画像" style="max-width: 100%; height: auto;">
+		<p class="caption">メインフレーム・レガシーシステム｜投稿日：2026年12月6日</p>
+	</div>
+
+	<!-- メイン -->
+	<main>
+		<article class="blog-article">
+
+			<h2 class="bg-primary bg-gradient text-white p-3 rounded shadow-sm">メインフレームのオープン化 ～アセンブラ→COBOL変換編⑫～<br>LOOP構造の判定はオブジェクトコードまで確認する</h2>
+
+			<div class="article-meta">
+				<span class="category category-mainframe">カテゴリ：<strong>メインフレーム・レガシーシステム</strong></span>
+				<span class="date">投稿日：2026年12月6日</span>
+			</div>
+
+			<section class="article-body">
+				<h3>はじめに</h3>
+				<p>
+					メインフレームのオープン化案件でアセンブラをCOBOLへ変換する際、特に注意したポイントの一つがLOOP構造の判定です。<br>
+					IF文であれば比較的読み取りやすいのですが、LOOP構造は条件分岐の解釈を誤ると処理回数が変わったり、最悪の場合は無限ループになったりします。
+				</p>
+				<p>
+					私はアセンブラからCOBOLへの変換作業で、分岐条件に少しでも不安がある場合はソースコードだけで判断せず、オブジェクトコードまで確認していました。今回はその時の確認方法を紹介します。
+				</p>
+
+				<h3>LOOP構造の判定と条件コードの確認</h3>
+				<p>
+					アセンブラでは比較命令の結果が「条件コード（Condition Code）」に設定され、その結果を分岐命令が参照します。<br>
+					例えばCLC命令の場合、条件コードは次のようになります。
+				</p>
+
+<!-- 上のテーブル（CLC命令） -->
+				<div class="table-responsive">
+					<table class="table table-bordered">
+						<caption>CLC命令</caption>
+						<thead>
+							<tr>
+								<th style="width: 30%;">条件コード</th>
+								<th style="width: 70%;">意味</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>0</td>
+								<td>両オペランドが等しい</td>
+							</tr>
+							<tr>
+								<td>1</td>
+								<td>第1オペランドが小さい</td>
+							</tr>
+							<tr>
+								<td>2</td>
+								<td>第1オペランドが大きい</td>
+							</tr>
+							<tr>
+								<td>3</td>
+								<td>使用されない</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<p>続いてBC命令です。</p>
+
+				<!-- 下のテーブル（BC命令） -->
+				<div class="table-responsive">
+					<table class="table table-bordered">
+						<caption>BC命令</caption>
+						<thead>
+							<tr>
+								<th style="width: 30%;">ビット位置</th>
+								<th style="width: 70%;">条件コード</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>b8 = 1</td>
+								<td>0</td>
+							</tr>
+							<tr>
+								<td>b9 = 1</td>
+								<td>1</td>
+							</tr>
+							<tr>
+								<td>b10 = 1</td>
+								<td>2</td>
+							</tr>
+							<tr>
+								<td>b11 = 1</td>
+								<td>3</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<p>あるプログラムで次のようなコードがありました。</p>
+				<pre><code>BC 15-7,@7#1 (4780 310E)</code></pre>
+
+				<p>最初は「15-7」という表記だけでは少し自信が持てませんでした。<br>そこできちんとオブジェクトコードを確認しました。</p>
+
+				<pre><code>4780 310E</code></pre>
+
+				<p>BC命令の第1オペランドは分岐マスクです。<br>今回の例では、</p>
+				<p>15 - 7 = 8 となります。</p>
+
+				<p>これを2進数で表すと、</p>
+				<pre><code>15 = 1111
+ 7 = 0111
+------------
+ 8 = 1000
+となります。</code></pre>
+
+				<p>つまり、</p>
+				<pre><code>b8  = 1
+b9  = 0
+b10 = 0
+b11 = 0
+となります。</code></pre>
+
+				<p>
+					条件コードとの対応表を見ると、b8が1なので条件コード0のときに分岐します。<br>
+					条件コード0はCLC命令の比較結果が「等しい（Equal）」です。<br>
+					つまりこの分岐命令は、<strong>比較結果が等しい場合にジャンプする</strong>と判断できます。
+				</p>
+				<p>
+					ソースコードだけを見ると「本当にBE相当なのか？」と迷うケースがありますが、オブジェクトコードまで追うことで確実に判定できます。<br>
+					アセンブラからCOBOLへ変換する場合、この判定を間違えるとLOOP継続条件とLOOP終了条件が逆転してしまうことがあります。
+				</p>
+				<p>例えば、</p>
+				<pre><code>PERFORM UNTIL A = B</code></pre>
+				<p>であるべき処理を、</p>
+				<pre><code>PERFORM UNTIL A NOT = B</code></pre>
+				<p>としてしまえば、プログラムの動作はまったく異なるものになります。一見すると単純な修正に見えても、業務ロジックに大きな影響を与えるため注意が必要です。</p>
+
+				<p>実際の変換作業では、</p>
+				<ul>
+					<li>比較命令を確認する</li>
+					<li>条件コードの意味を確認する</li>
+					<li>分岐命令を確認する</li>
+					<li>オブジェクトコードで最終確認する</li>
+				</ul>
+				<p>という流れで解析を進めていました。</p>
+
+				<h3>まとめ</h3>
+				<p>
+					アセンブラからCOBOLへの変換で重要なのは、命令を機械的に置き換えることではなく、元の処理が何を意図しているのかを正しく理解することです。<br>
+					特にLOOP構造では、条件判定を1つ誤るだけで処理結果が大きく変わります。
+				</p>
+				<p>
+					私は判断に迷った場合、ソースコードだけで結論を出さず、オブジェクトコードまで確認して分岐条件を確定していました。少し手間はかかりますが、変換ミスを防ぐためには有効な方法です。<br>
+					アセンブラ解析やメインフレームのオープン化に携わる方の参考になれば幸いです。
+				</p>
+			</section>
+
+			<hr>
+
+			<!-- 前後の記事リンク -->
+			<div class="article-nav">
+				<a href="blog0038.html">← 前の記事</a>
+				<a href="blogtop.html" class="back">一覧ページへ戻る</a>
+			</div>
+
+		</article>
+	</main>
+
+	<!-- フッター -->
+	<footer class="footer">
+		<p>&copy;Copyright Web制作における挑戦と探求. All rights reserved.</p>
+	</footer>
+
+</div>
+
+<script src="js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
