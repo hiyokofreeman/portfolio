@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-RB7469BNE0"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('config', 'G-RB7469BNE0');
+	</script>
+	<!-- ここから先にCSSやタイトルなどが続きます -->
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="メインフレームのオープン化（COBOL85からCOBOL2002への移行）で直面したCALL引数サイズ不一致問題と、メモリ破壊リスク・調査工数のリアルについて紹介します。">
+	<meta name="author" content="Yut.N（ユート・エヌ）">
+	<meta name="robots" content="index, follow">
+
+	<title>COBOL85で「たまたま動いていた」CALL引数サイズ不一致がオープン化で牙をむく話｜Web制作における挑戦と探求</title>
+
+	<link href="https://fonts.googleapis.com/css2?family=BIZ+UDP+Gothic&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<div class="wrapper">
+
+	<!-- ヘッダー -->
+	<header class="header">
+		<h1>Web制作における挑戦と探求</h1>
+		<nav class="nav">
+			<ul>
+				<li><a href="index.html">ホーム</a></li>
+				<li><a href="update.html">お知らせ</a></li>
+				<li><a href="portfolio.html">制作実績</a></li>
+				<li><a href="sample.html">制作サンプル</a></li>
+				<li><a href="books.html">参考書籍</a></li>
+				<li><a href="blogtop.html" class="active">コラム・ブログ</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<!-- アイキャッチ -->
+	<div class="keyvisual">
+		<img src="img/blog0040.png" alt="記事のアイキャッチ画像" style="max-width: 100%; height: auto;">
+		<p class="caption">メインフレーム・レガシーシステム｜投稿日：2026年12月13日</p>
+	</div>
+
+	<!-- メイン -->
+	<main>
+		<article class="blog-article">
+
+			<h2 class="bg-primary bg-gradient text-white p-3 rounded shadow-sm">COBOL85で「たまたま動いていた」CALL引数サイズ不一致がオープン化で牙をむく話</h2>
+
+			<div class="article-meta">
+				<span class="category category-seisaku">カテゴリ：<strong>メインフレーム・レガシーシステム</strong></span>
+				<span class="date">投稿日：2026年12月13日</span>
+			</div>
+
+			<section class="article-body">
+				<h3>はじめに</h3>
+				<p>
+					メインフレームのオープン化案件では、COBOL資産をそのまま移行できるとは限りません。私が参画している案件でも、旧資産（COBOL85）から新資産（COBOL2002）への移行に伴い、多数のサブルーチン呼び出し（<code>CALL</code>文）で引数サイズの不一致が問題となりました。
+				</p>
+				<p>
+					COBOL85環境では長年稼働していたプログラムでも、オープン環境へ移行するとメモリ破壊や異常動作の原因になることがあります。今回は、実際の移行作業で直面した「CALL引数サイズの統一」と調査の苦労について紹介します。
+				</p>
+
+				<h3>COBOL85では動いていたサイズ不一致</h3>
+				<p>
+					旧資産には、次のようなケースが数多く存在していました。
+				</p>
+				<p><strong>呼出元</strong></p>
+				<pre><code>01  WK-BUF          PIC X(3000).
+    CALL "SUB001" USING WK-BUF.</code></pre>
+				<p><strong>呼出先</strong></p>
+				<pre><code>LINKAGE SECTION.
+01  LK-BUF          PIC X(4000).
+PROCEDURE DIVISION USING LK-BUF.</code></pre>
+				<p>
+					呼出元は3,000バイト、呼出先は4,000バイトです。本来であればインターフェースの不整合ですが、メインフレームではアドレス渡しの仕組みなどもあり、多くの場合そのまま動作していました。そのため、数十年間表面化しなかった資産も少なくありません。
+				</p>
+
+				<h3>オープン化で顕在化する問題</h3>
+				<p>
+					ところが、オープン環境へ移すと事情が変わります。たとえばサブルーチン内で、
+				</p>
+				<pre><code>MOVE SPACE TO LK-BUF</code></pre>
+				<p>
+					や
+				</p>
+				<pre><code>INITIALIZE LK-BUF</code></pre>
+				<p>
+					を実行すると、4,000バイト全体を操作しようとします。しかし、実際に確保されている領域は3,000バイトしかありません。その結果、次のようなリスクが生じます。
+				</p>
+				<ul>
+					<li>後続のワークエリアの破壊</li>
+					<li>制御領域の破壊</li>
+					<li>戻りコードの破壊</li>
+					<li>想定外のデータ更新</li>
+				</ul>
+				<p>
+					実際に私たちの案件でも、数千バイト単位の入出力バッファにおいて、領域超過によるメモリ破壊が疑われる事象が発生しました。
+				</p>
+
+				<h3>解析ツールでできることと、人の目が必要な理由</h3>
+				<p>
+					この種の問題に対しては、静的解析ツールなどが活用されます。ツールによって、
+				</p>
+				<ul>
+					<li>CALL元とCALL先のサイズ比較</li>
+					<li>COPY句の差異検出</li>
+					<li>インターフェース不一致の抽出</li>
+				</ul>
+				<p>
+					といった作業は比較的機械的に行えます。
+				</p>
+				<p>
+					しかし、本当に難しいのはその先です。たとえば <code>01 LK-BUF PIC X(4000).</code> と定義されていても、実際には先頭500バイトしか参照していないケースもあります。一方で、<code>MOVE SPACE</code> や <code>INITIALIZE</code> で領域全体を触っているなら、サイズ不一致は重大な障害につながります。
+				</p>
+				<p>
+					つまり、<strong>「サイズ不一致＝即障害」ではなく、「その領域をどのように利用しているか」まで確認しないと安全性を判断できません。</strong>
+				</p>
+
+				<h3>調査の流れと想像以上にかかる工数</h3>
+				<p>
+					実際のオープン化作業では、次のような流れで進めることが多くなります。
+				</p>
+				<ol>
+					<li>ツールで候補を抽出</li>
+					<li>CALL元を確認</li>
+					<li>CALL先を確認</li>
+					<li>COPY句を確認</li>
+					<li>実際のアクセス範囲を確認</li>
+					<li>修正方針を決定</li>
+				</ol>
+				<p>
+					機械的に直せる箇所もありますが、最終的にはソースコードを読み込みながら利用実態を確認する作業が欠かせません。特に数十年運用されてきた大型システムでは、「なぜこのサイズなのか」「本当に4,000バイト使っているのか」といった経緯や設計意図を追う必要があり、想像以上に工数がかかります。
+				</p>
+
+				<h3>まとめ</h3>
+				<p>
+					メインフレームからオープン環境への移行では、単純な構文変換だけでは解決できない問題が数多く存在します。CALL引数のサイズ不一致もその一つです。
+				</p>
+				<p>
+					COBOL85で動いていた処理が、COBOL2002環境ではメモリ破壊や予期しない障害を引き起こす可能性があります。ツールによる機械的な抽出は有効ですが、最後は人がソースコードを読み、実際の使われ方を見極めることが重要です。
+				</p>
+				<p>
+					オープン化案件の難しさは、構文変換そのものよりも、長年「たまたま動いていた」資産を正しく整理し、安全に移行することにあると感じています。
+				</p>
+			</section>
+
+			<hr>
+
+			<!-- 前後の記事リンク（後で追加可能） -->
+			<div class="article-nav">
+				<a href="blog0039.html">← 前の記事</a>
+				<a href="blogtop.html" class="back">一覧ページへ戻る</a>
+			</div>
+
+		</article>
+	</main>
+
+	<!-- フッター -->
+	<footer class="footer">
+		<p>&copy;Copyright Web制作における挑戦と探求. All rights reserved.</p>
+	</footer>
+
+</div>
+
+<script src="js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
