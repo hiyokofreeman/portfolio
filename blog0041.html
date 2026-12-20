@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja">
+<head>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-RB7469BNE0"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('config', 'G-RB7469BNE0');
+	</script>
+	<!-- ここから先にCSSやタイトルなどが続きます -->
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="メインフレームオープン化で直面する「使われている資産」と「使われていない資産」の見極めについて、数万本規模の調査や判断が難しいケースの実体験をもとに紹介します。">
+	<meta name="author" content="Yut.N（ユート・エヌ）">
+	<meta name="robots" content="index, follow">
+
+	<title>メインフレームオープン化で直面した「使われている資産」と「使われていない資産」の見極め｜Web制作における挑戦と探求</title>
+
+	<link href="https://fonts.googleapis.com/css2?family=BIZ+UDP+Gothic&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<div class="wrapper">
+
+	<!-- ヘッダー -->
+	<header class="header">
+		<h1>Web制作における挑戦と探求</h1>
+		<nav class="nav">
+			<ul>
+				<li><a href="index.html">ホーム</a></li>
+				<li><a href="update.html">お知らせ</a></li>
+				<li><a href="portfolio.html">制作実績</a></li>
+				<li><a href="sample.html">制作サンプル</a></li>
+				<li><a href="books.html">参考書籍</a></li>
+				<li><a href="blogtop.html" class="active">コラム・ブログ</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<!-- アイキャッチ -->
+	<div class="keyvisual">
+		<img src="img/blog0041.png" alt="記事のアイキャッチ画像" style="max-width: 100%; height: auto;">
+		<p class="caption">技術・開発｜投稿日：2026年12月20日</p>
+	</div>
+
+	<!-- メイン -->
+	<main>
+		<article class="blog-article">
+
+			<h2 class="bg-primary bg-gradient text-white p-3 rounded shadow-sm">メインフレームオープン化で直面した「使われている資産」と「使われていない資産」の見極め</h2>
+
+			<div class="article-meta">
+				<span class="category category-seisaku">カテゴリ：<strong>技術・開発</strong></span>
+				<span class="date">投稿日：2026年12月20日</span>
+			</div>
+
+			<section class="article-body">
+				<h3>はじめに</h3>
+				<p>
+					メインフレームのオープン化というと、COBOL資産の変換やデータ移行、テスト対応などが注目されがちです。しかし、実際の現場で多くの工数を消費するのは、それ以前の「資産調査」である場合が少なくありません。
+				</p>
+				<p>
+					特に長年運用されてきたシステムでは、ソースコードが存在することと、実際に利用されていることは全く別の問題です。私が参画しているオープン化案件でも、「存在しているが使われていない資産」と「今も業務で利用されている資産」の切り分けに多くの時間を費やしています。
+				</p>
+				<p>
+					今回は、資産調査の現場で実際に直面する課題について紹介します。
+				</p>
+
+				<h3>数万本規模の資産調査</h3>
+				<p>
+					大規模システムでは、COBOLプログラム、JCL、プロシージャ、COPY句、画面定義などを含めると、資産数が数万本規模になることも珍しくありません。
+				</p>
+				<p>
+					オープン化の第一歩は、これらの資産を機械的に変換することではなく、「何が使われているのか」を把握することから始まります。しかし、何十年も運用されているシステムでは担当者が異動や退職で不在となり、設計書も最新状態とは限りません。
+				</p>
+				<p>
+					結果として、次のような基本的な確認から始めなければならないケースもあります。
+				</p>
+				<ul>
+					<li>このプログラムは何の業務を担当しているのか</li>
+					<li>このファイルは今でも更新されているのか</li>
+					<li>このジョブはどのタイミングで実行されるのか</li>
+				</ul>
+
+				<h3>CALL元が存在しないサブルーチン</h3>
+				<p>
+					資産調査を進めていると、ソースコードは存在するものの、どこからも <code>CALL</code> されていないサブルーチンが見つかることがあります。開発者としては、「使われていないなら削除できるのでは？」と思いたくなります。
+				</p>
+				<p>
+					しかし、現実はそう単純ではありません。たとえば、次のような可能性が存在します。
+				</p>
+				<ul>
+					<li>動的CALLを利用している</li>
+					<li>ジョブ制御情報から間接的に起動される</li>
+					<li>緊急時のみ使用する運用機能である</li>
+				</ul>
+				<p>
+					そのため、単純なクロスリファレンス調査だけでは削除対象と判断できず、慎重な裏付け調査が必要になります。
+				</p>
+
+				<h3>ジョブから呼ばれないバッチ</h3>
+				<p>
+					さらに悩ましいのが、ジョブネットやJCLから呼び出されていないバッチプログラムです。資産管理ツール上には存在し、ソースもコンパイルできます。しかし、
+				</p>
+				<ul>
+					<li>定期ジョブに登録されていない</li>
+					<li>手動実行の履歴も見当たらない</li>
+					<li>設計書にも記載がない</li>
+				</ul>
+				<p>
+					といったケースがあります。場合によっては、10年以上前のシステム更改時に置き換えられた旧処理が残存していることもあります。一方で、年次処理や制度改正対応など、特定のタイミングでしか実行しない業務も存在するため、単純に不要資産とは切り捨てられません。
+				</p>
+
+				<h3>使われているか誰も分からない機能</h3>
+				<p>
+					長期運用システムで最も難しいのは、「誰も分からない機能」の存在です。利用部門に確認しても、
+				</p>
+				<ul>
+					<li>「昔からあるので動かしている」</li>
+					<li>「現在使っているか不明」</li>
+					<li>「担当者が変わって分からない」</li>
+				</ul>
+				<p>
+					といった回答になることがあります。しかし、年に一度だけ利用する処理であっても、業務上欠かせない重要な処理である可能性は十分にあります。そのため、
+				</p>
+				<ul>
+					<li>実行履歴の確認</li>
+					<li>ジョブネットの解析</li>
+					<li>運用手順書の確認</li>
+					<li>利用部門へのヒアリング</li>
+				</ul>
+				<p>
+					といった複数の観点から調査を行い、本当に不要なのかを見極めていきます。
+				</p>
+
+				<h3>技術的課題より資産調査が工数を消費する実態</h3>
+				<p>
+					オープン化というと、
+				</p>
+				<ul>
+					<li>COBOL85からCOBOL2002への対応</li>
+					<li>サブルーチン引数サイズの統一</li>
+					<li>データ形式の変換</li>
+					<li>ミドルウェア移行</li>
+				</ul>
+				<p>
+					といった技術的課題が注目されます。もちろんこれらも重要ですが、実際のプロジェクトでは「何を移行対象にするのか」を決めるための資産調査に膨大な工数がかかります。調査結果によっては、
+				</p>
+				<ul>
+					<li>移行対象から除外する</li>
+					<li>現状維持とする</li>
+					<li>業務側に利用確認を依頼する</li>
+				</ul>
+				<p>
+					といった判断が必要になります。つまり、技術的な変換作業の前に、まず資産の棚卸しが欠かせないのです。
+				</p>
+
+				<h3>まとめ</h3>
+				<p>
+					メインフレームオープン化は、単なるプログラム変換プロジェクトではありません。現場では、
+				</p>
+				<ul>
+					<li>何が使われているのか</li>
+					<li>何が使われていないのか</li>
+					<li>本当に移行すべき資産は何か</li>
+				</ul>
+				<p>
+					を明確にするための調査が非常に重要な作業となります。むしろ長年運用されてきた大規模システムほど、「技術的な変換」よりも「資産整理」の方が難しいと感じる場面も少なくありません。
+				</p>
+				<p>
+					オープン化プロジェクトは、システムの移行であると同時に、長年蓄積された資産を見直す絶好の機会でもあります。私はこの経験を通じて、オープン化とは変換プロジェクトであるだけでなく、「資産整理プロジェクト」でもあると強く感じています。
+				</p>
+			</section>
+
+			<hr>
+
+			<!-- 前後の記事リンク（後で追加可能） -->
+			<div class="article-nav">
+				<a href="blog0040.html">← 前の記事</a>
+				<a href="blogtop.html" class="back">一覧ページへ戻る</a>
+			</div>
+
+		</article>
+	</main>
+
+	<!-- フッター -->
+	<footer class="footer">
+		<p>&copy;Copyright Web制作における挑戦と探求. All rights reserved.</p>
+	</footer>
+
+</div>
+
+<script src="js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
